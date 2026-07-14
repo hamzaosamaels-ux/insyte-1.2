@@ -54,6 +54,16 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
 }) => {
   const t = getTranslation(language);
 
+  // Toast notifications state
+  const [notification, setNotification] = useState<{ message: string; type: "success" | "info" } | null>(null);
+
+  const showNotification = (message: string, type: "success" | "info" = "success") => {
+    setNotification({ message, type });
+    setTimeout(() => {
+      setNotification(null);
+    }, 4000);
+  };
+
   // Navigation & View States
   const studentClasses = classes.filter(c => currentStudent.joinedClasses.includes(c.id));
   const [activeClass, setActiveClass] = useState<ClassCommunity | null>(studentClasses[0] || null);
@@ -185,7 +195,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
       setSubmittingTask(false);
       setSelectedTask(null);
       // Let student know they submitted
-      alert("Homework submitted successfully! Prof. Hamza will review and award up to " + selectedTask.rewardXp + " XP.");
+      showNotification("Homework submitted successfully! Prof. Hamza will review and award up to " + selectedTask.rewardXp + " XP.");
     }, 800);
   };
 
@@ -277,9 +287,26 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
     .sort((a, b) => b.xp - a.xp);
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 flex flex-col transition-colors duration-200">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#0b081a] text-slate-800 dark:text-slate-100 flex flex-col transition-colors duration-200">
+      {/* Toast Notification */}
+      <AnimatePresence>
+        {notification && (
+          <motion.div
+            initial={{ opacity: 0, y: -20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -20, scale: 0.95 }}
+            className="fixed top-24 right-6 z-50 max-w-sm bg-slate-900/95 dark:bg-[#1c1836]/95 backdrop-blur-md border border-slate-700/50 dark:border-indigo-500/30 px-4 py-3.5 rounded-2xl text-white text-xs font-semibold shadow-2xl flex items-center gap-3"
+          >
+            <div className="p-1 bg-emerald-500/15 text-emerald-400 rounded-lg">
+              <CheckCircle2 className="h-4.5 w-4.5" />
+            </div>
+            <span>{notification.message}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Upper Navigation Bar */}
-      <header className="sticky top-0 z-40 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700/80 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <header className="sticky top-0 z-40 bg-white dark:bg-[#130f26] border-b border-slate-200 dark:border-[#241c49]/80 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="p-2 bg-indigo-500 text-white rounded-xl shadow-md">
             <BookOpen className="h-5 w-5" />
@@ -291,7 +318,7 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
         </div>
 
         {/* Selected Classroom Picker */}
-        <div className="flex items-center gap-2 bg-slate-100 dark:bg-slate-700/60 p-1.5 rounded-xl border border-slate-200 dark:border-slate-750">
+        <div className="flex items-center gap-2 bg-slate-100 dark:bg-[#1c1836]/60 p-1.5 rounded-xl border border-slate-200 dark:border-[#2d2553]/50">
           {studentClasses.map((cl) => (
             <button
               key={cl.id}
@@ -303,7 +330,7 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
               }}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all ${
                 activeClass?.id === cl.id 
-                  ? "bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm border border-slate-200/50 dark:border-slate-700/50" 
+                  ? "bg-white dark:bg-[#1c1836] text-indigo-600 dark:text-indigo-400 shadow-sm border border-slate-200/50 dark:border-indigo-500/20" 
                   : "text-slate-600 dark:text-slate-350 hover:text-indigo-600 dark:hover:text-indigo-400"
               }`}
             >
@@ -314,7 +341,7 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
 
         {/* Current User Profiler */}
         <div className="flex items-center gap-4">
-          <div className="flex items-center gap-3 bg-slate-50 dark:bg-slate-850 border border-slate-200/60 dark:border-slate-700 rounded-xl px-3 py-1.5">
+          <div className="flex items-center gap-3 bg-slate-50 dark:bg-[#1c1836] border border-slate-200/60 dark:border-[#2d2553]/50 rounded-xl px-3 py-1.5">
             <img 
               src={currentStudent.avatar} 
               alt={currentStudent.name} 
@@ -330,7 +357,7 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
 
           <button
             onClick={onLogOut}
-            className="p-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-755 text-slate-500 dark:text-slate-400 hover:text-red-500 rounded-xl transition-all"
+            className="p-2.5 bg-white dark:bg-[#1c1836] border border-slate-200 dark:border-[#2d2553]/50 hover:bg-slate-50 dark:hover:bg-[#282154] text-slate-500 dark:text-slate-400 hover:text-red-500 rounded-xl transition-all"
             title={t.logout}
           >
             <LogOut className="h-4.5 w-4.5" />
@@ -338,12 +365,12 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
         </div>
       </header>
 
-      {/* Main Dashboard Layout */}
+      {/* Main Workspace Layout */}
       {activeClass ? (
         <div className="flex-1 flex flex-col md:flex-row h-[calc(100vh-73px)]">
           
           {/* Workspace Tabs Side Rail */}
-          <aside className="w-full md:w-64 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 p-4 flex flex-row md:flex-col gap-1.5 overflow-x-auto md:overflow-x-visible shrink-0">
+          <aside className="w-full md:w-64 bg-white dark:bg-[#130f26] border-r border-slate-200 dark:border-[#241c49]/80 p-4 flex flex-row md:flex-col gap-1.5 overflow-x-auto md:overflow-x-visible shrink-0">
             <button
               onClick={() => { setActiveTab("dashboard"); setSelectedLesson(null); setSelectedTask(null); }}
               className={`w-full flex items-center justify-start gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all ${
@@ -484,19 +511,19 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
                   <div className="lg:col-span-2 space-y-6">
                     
                     {/* Notice Board */}
-                    <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
-                      <h3 className="text-sm font-bold font-display text-slate-800 flex items-center gap-2 mb-4">
+                    <div className="bg-white dark:bg-[#18142c] border border-slate-200 dark:border-[#2b244c] rounded-2xl p-5 shadow-xs">
+                      <h3 className="text-sm font-bold font-display text-slate-800 dark:text-indigo-100 flex items-center gap-2 mb-4">
                         <Bell className="h-4.5 w-4.5 text-indigo-500" /> Prof's Announcements
                       </h3>
                       {classAnnouncements.length > 0 ? (
                         <div className="space-y-4">
                           {classAnnouncements.map((ann) => (
-                            <div key={ann.id} className="p-4 bg-slate-50 border border-slate-100 rounded-xl relative">
-                              <h4 className="font-bold text-xs text-slate-800 flex items-center gap-1.5">
+                            <div key={ann.id} className="p-4 bg-slate-50 dark:bg-[#201b3a] border border-slate-100 dark:border-[#2d2553]/50 rounded-xl relative">
+                              <h4 className="font-bold text-xs text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
                                 {ann.title}
                               </h4>
-                              <p className="text-slate-600 text-xs mt-1.5 leading-relaxed">{ann.content}</p>
-                              <div className="text-[9px] text-slate-400 font-mono mt-3 text-right">
+                              <p className="text-slate-600 dark:text-slate-300 text-xs mt-1.5 leading-relaxed">{ann.content}</p>
+                              <div className="text-[9px] text-slate-400 dark:text-slate-500 font-mono mt-3 text-right">
                                 Posted by {ann.authorName} • {new Date(ann.publishedAt).toLocaleDateString()}
                               </div>
                             </div>
@@ -508,24 +535,24 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
                     </div>
 
                     {/* Class Schedule Calendar */}
-                    <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
-                      <h3 className="text-sm font-bold font-display text-slate-800 flex items-center gap-2 mb-4">
+                    <div className="bg-white dark:bg-[#18142c] border border-slate-200 dark:border-[#2b244c] rounded-2xl p-5 shadow-xs">
+                      <h3 className="text-sm font-bold font-display text-slate-800 dark:text-indigo-100 flex items-center gap-2 mb-4">
                         <Calendar className="h-4.5 w-4.5 text-indigo-500" /> Classroom Calendar
                       </h3>
                       {classEvents.length > 0 ? (
                         <div className="space-y-3">
                           {classEvents.map((evt) => (
-                            <div key={evt.id} className="flex items-center justify-between p-3.5 bg-slate-50 hover:bg-slate-100/50 rounded-xl transition-all border border-slate-100">
+                            <div key={evt.id} className="flex items-center justify-between p-3.5 bg-slate-50 dark:bg-[#201b3a] hover:bg-slate-100/50 dark:hover:bg-[#282154] rounded-xl transition-all border border-slate-100 dark:border-[#2d2553]/50">
                               <div className="flex items-center gap-3">
-                                <div className="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
+                                <div className="p-2 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-300 rounded-lg">
                                   <Clock className="h-4 w-4" />
                                 </div>
                                 <div className="text-left">
-                                  <h4 className="font-bold text-xs text-slate-800">{evt.title}</h4>
-                                  <p className="text-slate-500 text-[10px] mt-0.5">{evt.description}</p>
+                                  <h4 className="font-bold text-xs text-slate-800 dark:text-slate-100">{evt.title}</h4>
+                                  <p className="text-slate-500 dark:text-slate-400 text-[10px] mt-0.5">{evt.description}</p>
                                 </div>
                               </div>
-                              <div className="text-right text-[10px] font-mono text-indigo-600 font-semibold bg-indigo-50 px-2 py-1 rounded-md">
+                              <div className="text-right text-[10px] font-mono text-indigo-600 dark:text-indigo-300 font-semibold bg-indigo-50 dark:bg-indigo-950/40 px-2 py-1 rounded-md">
                                 {evt.date} • {evt.time}
                               </div>
                             </div>
@@ -540,8 +567,8 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
 
                   {/* Right Column: Class Leaderboard */}
                   <div className="space-y-6">
-                    <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
-                      <h3 className="text-sm font-bold font-display text-slate-800 flex items-center gap-2 mb-4">
+                    <div className="bg-white dark:bg-[#18142c] border border-slate-200 dark:border-[#2b244c] rounded-2xl p-5 shadow-xs">
+                      <h3 className="text-sm font-bold font-display text-slate-800 dark:text-indigo-100 flex items-center gap-2 mb-4">
                         <Trophy className="h-4.5 w-4.5 text-amber-500" /> Classroom Leaderboard
                       </h3>
 
@@ -553,8 +580,8 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
                               key={stud.id}
                               className={`flex items-center justify-between p-3 rounded-xl border transition-all ${
                                 isSelf 
-                                  ? "bg-indigo-50/50 border-indigo-200 shadow-xs" 
-                                  : "bg-slate-50/50 border-slate-100 hover:bg-slate-50"
+                                  ? "bg-indigo-50/50 dark:bg-[#1c1836] border-indigo-200 dark:border-indigo-800/40 shadow-xs" 
+                                  : "bg-slate-50/50 dark:bg-[#201b3a] border-slate-100 dark:border-[#2d2553]/50 hover:bg-slate-50 dark:hover:bg-[#282154]"
                               }`}
                             >
                               <div className="flex items-center gap-3">
@@ -565,19 +592,19 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
                                 <img
                                   src={stud.avatar}
                                   alt={stud.name}
-                                  className="w-8 h-8 rounded-full bg-white p-0.5 border border-slate-200"
+                                  className="w-8 h-8 rounded-full bg-white dark:bg-slate-700 p-0.5 border border-slate-200 dark:border-slate-600"
                                 />
                                 <div className="text-left">
-                                  <div className={`text-xs font-bold ${isSelf ? "text-indigo-600" : "text-slate-800"}`}>
+                                  <div className={`text-xs font-bold ${isSelf ? "text-indigo-600 dark:text-indigo-400" : "text-slate-800 dark:text-slate-200"}`}>
                                     {stud.name} {isSelf && "(You)"}
                                   </div>
-                                  <div className="text-[9px] text-slate-400 uppercase tracking-wide font-mono mt-0.5">
+                                  <div className="text-[9px] text-slate-400 dark:text-slate-500 uppercase tracking-wide font-mono mt-0.5">
                                     {stud.rank}
                                   </div>
                                 </div>
                               </div>
 
-                              <div className="text-right font-mono text-xs font-bold text-slate-700 bg-white border border-slate-200/50 px-2.5 py-1 rounded-lg">
+                              <div className="text-right font-mono text-xs font-bold text-slate-700 dark:text-[#ece9f6] bg-white dark:bg-[#1c1836] border border-slate-200/50 dark:border-[#2d2553]/50 px-2.5 py-1 rounded-lg">
                                 {stud.xp} XP
                               </div>
                             </div>
@@ -597,24 +624,24 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
               <div>
                 {!selectedLesson ? (
                   <div className="space-y-4">
-                    <h2 className="text-lg font-bold font-display text-slate-800 mb-2">Lessons & Reading Guides</h2>
+                    <h2 className="text-lg font-bold font-display text-slate-800 dark:text-indigo-100 mb-2">Lessons & Reading Guides</h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {classLessons.map((les) => (
                         <div 
                           key={les.id}
-                          className="bg-white border border-slate-200 p-5 rounded-2xl hover:border-indigo-400/60 shadow-xs cursor-pointer transition-all flex flex-col justify-between"
+                          className="bg-white dark:bg-[#18142c] border border-slate-200 dark:border-[#2b244c] p-5 rounded-2xl hover:border-indigo-400/60 shadow-xs cursor-pointer transition-all flex flex-col justify-between"
                           onClick={() => setSelectedLesson(les)}
                         >
                           <div>
-                            <span className="bg-indigo-50 text-indigo-600 px-2.5 py-1 rounded-md text-[9px] font-mono font-bold uppercase tracking-wide">
+                            <span className="bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-300 px-2.5 py-1 rounded-md text-[9px] font-mono font-bold uppercase tracking-wide">
                               Module Reading
                             </span>
-                            <h3 className="font-bold text-slate-800 text-sm mt-3">{les.title}</h3>
-                            <p className="text-slate-400 text-xs mt-1 leading-relaxed line-clamp-3">
+                            <h3 className="font-bold text-slate-800 dark:text-slate-100 text-sm mt-3">{les.title}</h3>
+                            <p className="text-slate-400 dark:text-slate-400 text-xs mt-1 leading-relaxed line-clamp-3">
                               {les.content.replace(/[#*`]/g, '')}
                             </p>
                           </div>
-                          <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-indigo-600">
+                          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-[#251e40] flex items-center justify-between text-[11px] font-bold text-indigo-600 dark:text-indigo-400">
                             <span>Open Lesson Guide</span>
                             <ChevronRight className="h-4 w-4" />
                           </div>
@@ -626,31 +653,31 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
                   <motion.div 
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="bg-white border border-slate-200 rounded-3xl p-6 md:p-8 shadow-sm"
+                    className="bg-white dark:bg-[#18142c] border border-slate-200 dark:border-[#2b244c] rounded-3xl p-6 md:p-8 shadow-sm"
                   >
                     <button
                       onClick={() => setSelectedLesson(null)}
-                      className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-800 transition-colors mb-6 font-semibold"
+                      className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors mb-6 font-semibold"
                     >
                       <ArrowLeft className="h-4 w-4" /> Back to Lessons list
                     </button>
 
-                    <h2 className="text-2xl font-bold font-display text-slate-800 border-b border-slate-100 pb-4 mb-6">
+                    <h2 className="text-2xl font-bold font-display text-slate-800 dark:text-slate-100 border-b border-slate-100 dark:border-[#251e40] pb-4 mb-6">
                       {selectedLesson.title}
                     </h2>
 
-                    <div className="prose max-w-none text-slate-700 text-sm leading-relaxed space-y-4 whitespace-pre-wrap">
+                    <div className="prose max-w-none text-slate-700 dark:text-slate-300 text-sm leading-relaxed space-y-4 whitespace-pre-wrap">
                       {selectedLesson.content}
                     </div>
 
-                    <div className="mt-8 pt-6 border-t border-slate-100 flex justify-between items-center bg-slate-50 -mx-6 -mb-6 p-6 rounded-b-3xl">
+                    <div className="mt-8 pt-6 border-t border-slate-100 dark:border-[#251e40] flex justify-between items-center bg-slate-50 dark:bg-[#201b3a] -mx-6 -mb-6 p-6 rounded-b-3xl">
                       <span className="text-xs text-slate-400">
                         Published by {activeClass.teacherName}
                       </span>
                       <button
                         onClick={() => {
                           onAddXp(25);
-                          alert("Awesome job reading! Earned +25 Study XP!");
+                          showNotification("Awesome job reading! Earned +25 Study XP!");
                           setSelectedLesson(null);
                         }}
                         className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl shadow-md shadow-indigo-100 flex items-center gap-1.5 transition-all"
@@ -668,7 +695,7 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
               <div>
                 {!selectedTask ? (
                   <div className="space-y-4">
-                    <h2 className="text-lg font-bold font-display text-slate-800 mb-2">Pending Assignments</h2>
+                    <h2 className="text-lg font-bold font-display text-slate-800 dark:text-indigo-100 mb-2">Pending Assignments</h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {classTasks.map((task) => {
                         // Check if already completed
@@ -680,12 +707,12 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
                             className={`p-5 rounded-2xl border transition-all ${
                               submission 
                                 ? "bg-emerald-50/40 border-emerald-100 hover:border-emerald-200" 
-                                : "bg-white border-slate-200 hover:border-indigo-400"
+                                : "bg-white dark:bg-[#18142c] border-slate-200 dark:border-[#2b244c] hover:border-indigo-400 dark:hover:border-indigo-500"
                             }`}
                           >
                             <div className="flex items-start justify-between">
                               <span className={`px-2 py-0.5 rounded-md text-[9px] font-mono font-bold uppercase ${
-                                task.type === 'dragdrop' ? "bg-violet-50 text-violet-600" : "bg-indigo-50 text-indigo-600"
+                                task.type === 'dragdrop' ? "bg-violet-50 dark:bg-violet-950/40 text-violet-600 dark:text-violet-300" : "bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-300"
                               }`}>
                                 {task.type === 'dragdrop' ? 'Matching Game' : 'Written Essay'}
                               </span>
@@ -694,22 +721,22 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
                               </span>
                             </div>
 
-                            <h3 className="font-bold text-slate-800 text-sm mt-3">{task.title}</h3>
-                            <p className="text-slate-400 text-xs mt-1.5 leading-relaxed line-clamp-2">{task.description}</p>
+                            <h3 className="font-bold text-slate-800 dark:text-slate-100 text-sm mt-3">{task.title}</h3>
+                            <p className="text-slate-400 dark:text-slate-400 text-xs mt-1.5 leading-relaxed line-clamp-2">{task.description}</p>
                             
-                            <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                              <span className="text-slate-400 font-mono font-semibold">
+                            <div className="mt-4 pt-3 border-t border-slate-100 dark:border-[#251e40] flex items-center justify-between text-xs">
+                              <span className="text-slate-400 dark:text-slate-500 font-mono font-semibold">
                                 Due: {task.dueDate}
                               </span>
                               
                               {submission ? (
-                                <div className="text-emerald-600 font-semibold flex items-center gap-1 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">
+                                <div className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1 bg-emerald-50 dark:bg-emerald-950/20 px-2.5 py-1 rounded-lg border border-emerald-100 dark:border-emerald-900/30">
                                   <CheckCircle2 className="h-3.5 w-3.5" /> Handed In
                                 </div>
                               ) : (
                                 <button
                                   onClick={() => setSelectedTask(task)}
-                                  className="text-indigo-600 font-bold hover:underline"
+                                  className="text-indigo-600 dark:text-indigo-400 font-bold hover:underline"
                                 >
                                   Complete Homework →
                                 </button>
@@ -724,44 +751,44 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
                   <motion.div
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="bg-white border border-slate-200 rounded-3xl p-6 md:p-8 shadow-sm"
+                    className="bg-white dark:bg-[#18142c] border border-slate-200 dark:border-[#2b244c] rounded-3xl p-6 md:p-8 shadow-sm"
                   >
                     <button
                       onClick={() => { setSelectedTask(null); handleResetDragDrop(); }}
-                      className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-800 transition-colors mb-6 font-semibold"
+                      className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors mb-6 font-semibold"
                     >
                       <ArrowLeft className="h-4 w-4" /> Back to Homework list
                     </button>
 
-                    <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-6">
+                    <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 dark:border-[#251e40] pb-4 mb-6">
                       <div>
-                        <span className="bg-indigo-50 text-indigo-600 px-2.5 py-1 rounded-md text-[9px] font-mono font-bold uppercase">
+                        <span className="bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 px-2.5 py-1 rounded-md text-[9px] font-mono font-bold uppercase">
                           Active Assignment
                         </span>
-                        <h2 className="text-xl font-bold font-display text-slate-800 mt-2">{selectedTask.title}</h2>
+                        <h2 className="text-xl font-bold font-display text-slate-800 dark:text-slate-100 mt-2">{selectedTask.title}</h2>
                       </div>
-                      <div className="bg-amber-50 border border-amber-200 text-amber-600 font-mono font-bold text-xs px-3 py-1.5 rounded-xl flex items-center gap-1">
+                      <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 text-amber-600 dark:text-amber-400 font-mono font-bold text-xs px-3 py-1.5 rounded-xl flex items-center gap-1">
                         <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" /> Reward: {selectedTask.rewardXp} XP
                       </div>
                     </div>
 
-                    <p className="text-slate-600 text-xs leading-relaxed mb-6 bg-slate-50 p-4 border border-slate-100 rounded-xl">
+                    <p className="text-slate-600 dark:text-slate-300 text-xs leading-relaxed mb-6 bg-slate-50 dark:bg-[#201b3a] p-4 border border-slate-100 dark:border-[#2d2553]/50 rounded-xl">
                       <strong>Assignment Prompt:</strong> {selectedTask.description}
                     </p>
 
                     {/* DRAG AND DROP MATCHING CHALLENGE TYPE */}
                     {selectedTask.type === 'dragdrop' && (
                       <div className="space-y-6">
-                        <div className="p-4 bg-violet-50 border border-violet-100 rounded-2xl flex items-center gap-3">
+                        <div className="p-4 bg-violet-50 dark:bg-violet-950/20 border border-violet-100 dark:border-violet-900/40 rounded-2xl flex items-center gap-3">
                           <Info className="h-5 w-5 text-violet-500 shrink-0" />
-                          <p className="text-[11px] text-violet-700 leading-relaxed">
+                          <p className="text-[11px] text-violet-700 dark:text-violet-300 leading-relaxed">
                             <strong>Interactive Mode:</strong> Drag each technology block from the list and drop them into their matching target role category underneath. Check pairings when complete.
                           </p>
                         </div>
 
                         {/* Drag Items source blocks */}
                         <div className="space-y-2">
-                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Technology Elements</span>
+                          <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wide">Technology Elements</span>
                           <div className="flex flex-wrap gap-3">
                             {(selectedTask.dragItems || []).map((dragVal) => {
                               // If already matched, we hide or styled as disabled
@@ -773,8 +800,8 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
                                   onDragStart={() => handleDragStart(dragVal)}
                                   className={`px-4 py-2.5 rounded-xl font-bold text-xs border transition-all select-none shadow-xs ${
                                     isMatched 
-                                      ? "bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed" 
-                                      : "bg-white border-slate-200 text-slate-800 hover:border-indigo-400 hover:shadow-indigo-50 cursor-grab active:cursor-grabbing"
+                                      ? "bg-slate-100 dark:bg-[#1c1836]/60 border-slate-200 dark:border-[#251e40] text-slate-400 dark:text-slate-600 cursor-not-allowed" 
+                                      : "bg-white dark:bg-[#1c1836] border-slate-200 dark:border-[#2b244c] text-slate-800 dark:text-slate-100 hover:border-indigo-400 hover:shadow-indigo-50 cursor-grab active:cursor-grabbing"
                                   }`}
                                 >
                                   {dragVal}
@@ -786,7 +813,7 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
 
                         {/* Drop Zones container targets */}
                         <div className="space-y-3">
-                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Target Role Categories</span>
+                          <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wide">Target Role Categories</span>
                           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             {(selectedTask.dropZones || []).map((zoneVal) => {
                               const pairedVal = matchedPairings[zoneVal];
@@ -797,11 +824,11 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
                                   onDrop={() => handleDrop(zoneVal)}
                                   className={`p-5 rounded-2xl border-2 border-dashed flex flex-col items-center justify-center text-center gap-3 min-h-[120px] transition-all ${
                                     pairedVal 
-                                      ? "bg-indigo-50/30 border-indigo-300" 
-                                      : "bg-slate-50 border-slate-200 hover:bg-slate-100/50 hover:border-slate-300"
+                                      ? "bg-indigo-50/30 dark:bg-indigo-950/20 border-indigo-300 dark:border-indigo-500/30" 
+                                      : "bg-slate-50 dark:bg-[#201b3a] border-slate-200 dark:border-[#2b244c] hover:bg-slate-100/50 dark:hover:bg-[#282154] hover:border-slate-300 dark:hover:border-indigo-500/30"
                                   }`}
                                 >
-                                  <span className="text-[10px] text-slate-400 font-medium max-w-[150px]">
+                                  <span className="text-[10px] text-slate-400 dark:text-slate-400 font-medium max-w-[150px]">
                                     {zoneVal}
                                   </span>
                                   {pairedVal ? (
@@ -809,7 +836,7 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
                                       {pairedVal}
                                     </div>
                                   ) : (
-                                    <span className="text-[9px] text-slate-400 font-mono font-bold tracking-wider uppercase">
+                                    <span className="text-[9px] text-slate-400 dark:text-slate-500 font-mono font-bold tracking-wider uppercase">
                                       Drop element here
                                     </span>
                                   )}
@@ -823,8 +850,8 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
                         {dragDropFeedback && (
                           <div className={`p-4 rounded-xl border text-xs font-bold ${
                             dragDropFeedback.success 
-                              ? "bg-emerald-50 border-emerald-100 text-emerald-700" 
-                              : "bg-rose-50 border-rose-100 text-rose-700"
+                              ? "bg-emerald-50 dark:bg-emerald-950/20 border-emerald-100 dark:border-emerald-900/30 text-emerald-700 dark:text-emerald-400" 
+                              : "bg-rose-50 dark:bg-rose-950/20 border-rose-100 dark:border-rose-900/30 text-rose-700 dark:text-rose-400"
                           }`}>
                             {dragDropFeedback.text}
                           </div>
@@ -840,7 +867,7 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
                           </button>
                           <button
                             onClick={handleResetDragDrop}
-                            className="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 font-bold text-xs rounded-xl transition-all"
+                            className="px-4 py-2 bg-white dark:bg-[#1c1836] border border-slate-200 dark:border-[#2b244c] hover:bg-slate-50 dark:hover:bg-[#282154] text-slate-600 dark:text-slate-300 font-bold text-xs rounded-xl transition-all"
                           >
                             Reset Matching Board
                           </button>
@@ -861,7 +888,7 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
                             placeholder="Type or paste your complete assignment solution here..."
                             value={homeworkText}
                             onChange={(e) => setHomeworkText(e.target.value)}
-                            className="w-full p-4 bg-slate-50 border border-slate-200 focus:border-indigo-500 rounded-2xl focus:outline-hidden text-slate-700 text-sm leading-relaxed"
+                            className="w-full p-4 bg-slate-50 dark:bg-[#201b3a] border border-slate-200 dark:border-[#2d2553]/50 focus:border-indigo-500 rounded-2xl focus:outline-hidden text-slate-700 dark:text-slate-200 text-sm leading-relaxed"
                           />
                         </div>
 
@@ -889,14 +916,14 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
 
             {/* PEER DISCUSS CHAT ROOM TAB */}
             {activeTab === "chat" && (
-              <div className="bg-white border border-slate-200 rounded-3xl flex flex-col h-[calc(100vh-160px)]">
+              <div className="bg-white dark:bg-[#18142c] border border-slate-200 dark:border-[#2b244c] rounded-3xl flex flex-col h-[calc(100vh-160px)]">
                 
                 {/* Chat header channel summary */}
-                <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50 rounded-t-3xl">
+                <div className="p-4 border-b border-slate-100 dark:border-[#251e40] flex items-center justify-between bg-slate-50/50 dark:bg-[#201b3a]/50 rounded-t-3xl">
                   <div className="flex items-center gap-2">
                     <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
                     <div>
-                      <h3 className="font-bold text-xs text-slate-800">#{activeClass.code}-community-chat</h3>
+                      <h3 className="font-bold text-xs text-slate-800 dark:text-slate-200">#{activeClass.code}-community-chat</h3>
                       <p className="text-[10px] text-slate-400 mt-0.5">Discussions, peer support, and classroom greetings</p>
                     </div>
                   </div>
@@ -935,8 +962,8 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
                             isSelf 
                               ? "bg-indigo-600 text-white rounded-tr-none" 
                               : isTeacher 
-                                ? "bg-violet-50 text-violet-800 border border-violet-100 rounded-tl-none"
-                                : "bg-slate-100 text-slate-800 rounded-tl-none"
+                                ? "bg-violet-50 dark:bg-violet-950/30 text-violet-800 dark:text-violet-300 border border-violet-100 dark:border-violet-900/40 rounded-tl-none"
+                                : "bg-slate-100 dark:bg-[#201b3a] text-slate-800 dark:text-slate-200 rounded-tl-none"
                           }`}>
                             {msg.text}
                           </div>
@@ -948,14 +975,14 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
                 </div>
 
                 {/* Chat message inputs */}
-                <form onSubmit={handleSendChat} className="p-4 border-t border-slate-100 bg-slate-50/50 rounded-b-3xl flex gap-2">
+                <form onSubmit={handleSendChat} className="p-4 border-t border-slate-100 dark:border-[#251e40] bg-slate-50/50 dark:bg-[#201b3a]/50 rounded-b-3xl flex gap-2">
                   <input
                     type="text"
                     required
                     placeholder={`Message #${activeClass.code}-community-chat...`}
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
-                    className="flex-1 px-4 py-2.5 bg-white border border-slate-200 focus:border-indigo-500 rounded-xl focus:outline-hidden text-xs text-slate-700"
+                    className="flex-1 px-4 py-2.5 bg-white dark:bg-[#1c1836] border border-slate-200 dark:border-[#2b244c] focus:border-indigo-500 rounded-xl focus:outline-hidden text-xs text-slate-700 dark:text-slate-200"
                   />
                   <button
                     type="submit"
@@ -970,20 +997,20 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
 
             {/* STUDY BUDDY AI CHAT TAB */}
             {activeTab === "ai" && (
-              <div className="bg-white border border-slate-200 rounded-3xl flex flex-col h-[calc(100vh-160px)] shadow-xs">
+              <div className="bg-white dark:bg-[#18142c] border border-slate-200 dark:border-[#2b244c] rounded-3xl flex flex-col h-[calc(100vh-160px)] shadow-xs">
                 
                 {/* AI banner */}
-                <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-indigo-50/80 to-violet-50/80 rounded-t-3xl">
+                <div className="p-4 border-b border-slate-100 dark:border-[#251e40] flex items-center justify-between bg-gradient-to-r from-indigo-50/80 dark:from-indigo-950/20 to-violet-50/80 dark:to-violet-950/20 rounded-t-3xl">
                   <div className="flex items-center gap-2.5">
                     <div className="p-1.5 bg-gradient-to-tr from-indigo-500 to-violet-600 text-white rounded-lg shadow-sm">
                       <Sparkles className="h-4 w-4" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-xs text-indigo-900">Insyte AI Tutor</h3>
-                      <p className="text-[10px] text-indigo-700 mt-0.5">Personalized study feedback, homework coaching, and math check-ups</p>
+                      <h3 className="font-bold text-xs text-indigo-900 dark:text-indigo-100">Insyte AI Tutor</h3>
+                      <p className="text-[10px] text-indigo-700 dark:text-indigo-300 mt-0.5">Personalized study feedback, homework coaching, and math check-ups</p>
                     </div>
                   </div>
-                  <span className="bg-indigo-100 text-indigo-700 border border-indigo-200 text-[8px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider font-mono">
+                  <span className="bg-indigo-100 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/40 text-[8px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider font-mono">
                     Gemini 3.5-flash
                   </span>
                 </div>
@@ -1000,7 +1027,7 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
                         <div className={`w-8.5 h-8.5 rounded-full flex items-center justify-center border shrink-0 ${
                           isAi 
                             ? "bg-gradient-to-tr from-indigo-500 to-violet-600 text-white border-indigo-200" 
-                            : "bg-slate-200 text-slate-600 border-slate-300"
+                            : "bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-600"
                         }`}>
                           {isAi ? <Sparkles className="h-4.5 w-4.5" /> : currentStudent.name[0]}
                         </div>
@@ -1011,7 +1038,7 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
 
                           <div className={`p-4 rounded-2xl text-xs leading-relaxed inline-block ${
                             isAi 
-                              ? "bg-white text-slate-800 border border-slate-100 rounded-tl-none shadow-xs whitespace-pre-wrap" 
+                              ? "bg-white dark:bg-[#201b3a] text-slate-800 dark:text-slate-200 border border-slate-100 dark:border-[#2d2553]/50 rounded-tl-none shadow-xs whitespace-pre-wrap" 
                               : "bg-indigo-600 text-white rounded-tr-none shadow-xs text-left"
                           }`}>
                             {msg.text}
@@ -1029,7 +1056,7 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
                       </div>
                       <div>
                         <div className="text-[9px] text-slate-400 font-mono mb-1">INSYTE AI TUTOR</div>
-                        <div className="p-4 bg-white text-slate-800 border border-slate-100 rounded-2xl rounded-tl-none shadow-xs flex items-center gap-2">
+                        <div className="p-4 bg-white dark:bg-[#201b3a] text-slate-800 dark:text-slate-200 border border-slate-100 dark:border-[#2d2553]/50 rounded-2xl rounded-tl-none shadow-xs flex items-center gap-2">
                           <span className="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-bounce" />
                           <span className="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-bounce [animation-delay:0.2s]" />
                           <span className="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-bounce [animation-delay:0.4s]" />
@@ -1042,7 +1069,7 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
                 </div>
 
                 {/* AI input form submission */}
-                <form onSubmit={handleAskAi} className="p-4 border-t border-slate-100 bg-slate-50/50 rounded-b-3xl flex gap-2">
+                <form onSubmit={handleAskAi} className="p-4 border-t border-slate-100 dark:border-[#251e40] bg-slate-50/50 dark:bg-[#201b3a]/50 rounded-b-3xl flex gap-2">
                   <input
                     type="text"
                     required
@@ -1050,7 +1077,7 @@ ${activeClass ? `- Current Subject: ${activeClass.name}` : ''}
                     placeholder="Ask study buddy: 'How does HTML structure work?' or 'Review my open homework'"
                     value={aiInput}
                     onChange={(e) => setAiInput(e.target.value)}
-                    className="flex-1 px-4 py-2.5 bg-white border border-slate-200 focus:border-indigo-500 rounded-xl focus:outline-hidden text-xs text-slate-700 disabled:bg-slate-100"
+                    className="flex-1 px-4 py-2.5 bg-white dark:bg-[#1c1836] border border-slate-200 dark:border-[#2b244c] focus:border-indigo-500 rounded-xl focus:outline-hidden text-xs text-slate-700 dark:text-slate-200 disabled:bg-slate-100 dark:disabled:bg-[#1c1836]/40"
                   />
                   <button
                     type="submit"

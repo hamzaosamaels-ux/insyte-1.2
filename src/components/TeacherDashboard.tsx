@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { motion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
 import { 
   Plus, BookOpen, Award, Megaphone, Calendar, Users, 
   CheckSquare, LogOut, CheckCircle2, ChevronRight, Info,
@@ -94,6 +94,15 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
   const [gradeXp, setGradeXp] = useState(100);
   const [gradeFeedback, setGradeFeedback] = useState("");
 
+  // Toast notifications state
+  const [notification, setNotification] = useState<{ message: string } | null>(null);
+  const showNotification = (message: string) => {
+    setNotification({ message });
+    setTimeout(() => {
+      setNotification(null);
+    }, 4000);
+  };
+
   // Submit Handlers
   const handleCreateClass = (e: React.FormEvent) => {
     e.preventDefault();
@@ -115,7 +124,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
     });
     setLessonTitle("");
     setLessonContent("");
-    alert("New lesson published successfully!");
+    showNotification("New lesson published successfully!");
   };
 
   const handleCreateTask = (e: React.FormEvent) => {
@@ -153,7 +162,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
     setTaskTitle("");
     setTaskDesc("");
     setTaskXp(100);
-    alert("New homework assignment published!");
+    showNotification("New homework assignment published!");
   };
 
   const handleAddAnnouncement = (e: React.FormEvent) => {
@@ -167,7 +176,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
     });
     setAnnTitle("");
     setAnnContent("");
-    alert("Announcement posted to the class board!");
+    showNotification("Announcement posted to the class board!");
   };
 
   const handleAddEvent = (e: React.FormEvent) => {
@@ -182,7 +191,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
     });
     setEvtTitle("");
     setEvtDesc("");
-    alert("Event scheduled successfully!");
+    showNotification("Event scheduled successfully!");
   };
 
   const handleGradeSubmit = (e: React.FormEvent) => {
@@ -191,7 +200,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
     onGradeSubmission(selectedSub.id, gradeXp, gradeFeedback.trim());
     setSelectedSub(null);
     setGradeFeedback("");
-    alert("Submission graded and study XP rewarded to student!");
+    showNotification("Submission graded and study XP rewarded to student!");
   };
 
   // Filter lists based on selected class
@@ -203,10 +212,26 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
   const classStudents = allStudents.filter(s => activeClass?.studentIds.includes(s.id));
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 flex flex-col transition-colors duration-200">
-      
+    <div className="min-h-screen bg-slate-50 dark:bg-[#0b081a] text-slate-800 dark:text-slate-100 flex flex-col transition-colors duration-200">
+      {/* Toast Notification */}
+      <AnimatePresence>
+        {notification && (
+          <motion.div
+            initial={{ opacity: 0, y: -20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -20, scale: 0.95 }}
+            className="fixed top-24 right-6 z-50 max-w-sm bg-slate-900/95 dark:bg-[#1c1836]/95 backdrop-blur-md border border-slate-700/50 dark:border-indigo-500/30 px-4 py-3.5 rounded-2xl text-white text-xs font-semibold shadow-2xl flex items-center gap-3"
+          >
+            <div className="p-1 bg-emerald-500/15 text-emerald-400 rounded-lg">
+              <CheckCircle2 className="h-4.5 w-4.5" />
+            </div>
+            <span>{notification.message}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Header Bar */}
-      <header className="sticky top-0 z-40 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700/80 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <header className="sticky top-0 z-40 bg-white dark:bg-[#130f26] border-b border-slate-200 dark:border-[#241c49]/80 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="p-2 bg-violet-600 text-white rounded-xl shadow-md">
             <Users className="h-5 w-5" />
@@ -219,7 +244,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
 
         {/* Selected Classroom Picker */}
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-700/60 p-1.5 rounded-xl border border-slate-200 dark:border-slate-750">
+          <div className="flex items-center gap-1 bg-slate-100 dark:bg-[#1c1836]/60 p-1.5 rounded-xl border border-slate-200 dark:border-[#2d2553]/50">
             {classes.map((cl) => (
               <button
                 key={cl.id}
@@ -229,7 +254,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all ${
                   activeClass?.id === cl.id 
-                    ? "bg-white dark:bg-slate-800 text-violet-700 dark:text-violet-400 shadow-sm border border-slate-200/50 dark:border-slate-700/50" 
+                    ? "bg-white dark:bg-[#1c1836] text-violet-700 dark:text-violet-400 shadow-sm border border-slate-200/50 dark:border-indigo-500/20" 
                     : "text-slate-600 dark:text-slate-350 hover:text-violet-700 dark:hover:text-violet-400"
                 }`}
               >
@@ -249,7 +274,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
 
         {/* Teacher Profile & Logout */}
         <div className="flex items-center gap-4">
-          <div className="flex items-center gap-3 bg-slate-50 dark:bg-slate-850 border border-slate-200/60 dark:border-slate-700 rounded-xl px-3 py-1.5">
+          <div className="flex items-center gap-3 bg-slate-50 dark:bg-[#1c1836] border border-slate-200/60 dark:border-[#2d2553]/50 rounded-xl px-3 py-1.5">
             <img 
               src={currentTeacher.avatar} 
               alt={currentTeacher.name} 
@@ -265,7 +290,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
 
           <button
             onClick={onLogOut}
-            className="p-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-755 text-slate-500 dark:text-slate-400 hover:text-red-500 rounded-xl transition-all"
+            className="p-2.5 bg-white dark:bg-[#1c1836] border border-slate-200 dark:border-[#2d2553]/50 hover:bg-slate-50 dark:hover:bg-[#282154] text-slate-500 dark:text-slate-400 hover:text-red-500 rounded-xl transition-all"
             title={t.logout}
           >
             <LogOut className="h-4.5 w-4.5" />
@@ -278,7 +303,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
         <div className="flex-1 flex flex-col md:flex-row h-[calc(100vh-73px)]">
           
           {/* Workspace Rails */}
-          <aside className="w-full md:w-64 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 p-4 flex flex-row md:flex-col gap-1.5 overflow-x-auto md:overflow-x-visible shrink-0">
+          <aside className="w-full md:w-64 bg-white dark:bg-[#130f26] border-r border-slate-200 dark:border-[#241c49]/80 p-4 flex flex-row md:flex-col gap-1.5 overflow-x-auto md:overflow-x-visible shrink-0">
             <button
               onClick={() => { setActiveSection("lobby"); setSelectedSub(null); }}
               className={`w-full flex items-center justify-start gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all ${
@@ -388,23 +413,23 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
             {/* STUDENT ROSTER VIEW */}
             {activeSection === "lobby" && (
               <div className="space-y-6">
-                <div className="p-5 bg-white border border-slate-200 rounded-2xl">
-                  <h2 className="text-base font-bold text-slate-800 font-display">Student Roster — {activeClass.name}</h2>
+                <div className="p-5 bg-white dark:bg-[#130f26] border border-slate-200 dark:border-[#241c49]/80 rounded-2xl">
+                  <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 font-display">Student Roster — {activeClass.name}</h2>
                   <p className="text-slate-400 text-xs mt-1">Review enrolled student ranks, current levels, and overall XP points standings.</p>
                   
                   <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {classStudents.map((stud) => (
-                      <div key={stud.id} className="p-4 bg-slate-50 border border-slate-100 rounded-xl flex items-center gap-3">
+                      <div key={stud.id} className="p-4 bg-slate-50 dark:bg-[#1c1836] border border-slate-100 dark:border-[#2b244c]/60 rounded-xl flex items-center gap-3">
                         <img
                           src={stud.avatar}
                           alt={stud.name}
-                          className="w-10 h-10 rounded-full bg-white p-0.5 border border-slate-200"
+                          className="w-10 h-10 rounded-full bg-white dark:bg-[#1c1836] p-0.5 border border-slate-200 dark:border-[#2b244c]"
                         />
                         <div>
-                          <h4 className="font-bold text-xs text-slate-800">{stud.name}</h4>
+                          <h4 className="font-bold text-xs text-slate-800 dark:text-slate-100">{stud.name}</h4>
                           <p className="text-[10px] text-slate-400 font-semibold">{stud.email}</p>
                           <div className="flex items-center gap-1.5 mt-1">
-                            <span className="bg-violet-100 text-violet-700 px-1.5 py-0.5 rounded-md font-mono text-[9px] font-bold">
+                            <span className="bg-violet-100 dark:bg-violet-950/40 text-violet-700 dark:text-violet-350 px-1.5 py-0.5 rounded-md font-mono text-[9px] font-bold">
                               Level {stud.level}
                             </span>
                             <span className="text-amber-500 font-bold font-mono text-[10px]">{stud.xp} XP</span>
@@ -419,9 +444,9 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
 
             {/* CREATE LESSON VIEW */}
             {activeSection === "lessons" && (
-              <div className="max-w-3xl bg-white border border-slate-200 p-6 rounded-2xl shadow-xs">
-                <h2 className="text-base font-bold text-slate-800 font-display mb-1 flex items-center gap-2">
-                  <BookOpen className="h-5 w-5 text-violet-600" /> Publish Class Lesson
+              <div className="max-w-3xl bg-white dark:bg-[#130f26] border border-slate-200 dark:border-[#241c49]/80 p-6 rounded-2xl shadow-xs">
+                <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 font-display mb-1 flex items-center gap-2">
+                  <BookOpen className="h-5 w-5 text-violet-600 dark:text-violet-450" /> Publish Class Lesson
                 </h2>
                 <p className="text-slate-400 text-xs mb-6">Write comprehensive lecture guides. Markdown formatting is supported.</p>
 
@@ -434,7 +459,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                       placeholder="e.g., 3. Advanced DOM Selectors"
                       value={lessonTitle}
                       onChange={(e) => setLessonTitle(e.target.value)}
-                      className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 focus:border-violet-500 rounded-xl focus:outline-hidden text-xs text-slate-700"
+                      className="w-full px-4 py-2.5 bg-slate-50 dark:bg-[#1c1836] border border-slate-200 dark:border-[#2b244c] focus:border-violet-500 rounded-xl focus:outline-hidden text-xs text-slate-700 dark:text-slate-200"
                     />
                   </div>
 
@@ -446,13 +471,13 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                       placeholder="Enter the lesson guide text here..."
                       value={lessonContent}
                       onChange={(e) => setLessonContent(e.target.value)}
-                      className="w-full p-4 bg-slate-50 border border-slate-200 focus:border-violet-500 rounded-xl focus:outline-hidden text-xs text-slate-700 leading-relaxed font-mono"
+                      className="w-full p-4 bg-slate-50 dark:bg-[#1c1836] border border-slate-200 dark:border-[#2b244c] focus:border-violet-500 rounded-xl focus:outline-hidden text-xs text-slate-700 dark:text-slate-200 leading-relaxed font-mono"
                     />
                   </div>
 
                   <button
                     type="submit"
-                    className="px-5 py-2.5 bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs rounded-xl shadow-md shadow-violet-100 transition-all"
+                    className="px-5 py-2.5 bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs rounded-xl shadow-md shadow-violet-100 dark:shadow-none transition-all cursor-pointer"
                   >
                     Publish Lesson
                   </button>
@@ -462,9 +487,9 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
 
             {/* POST HOMEWORK ASSIGNMENT VIEW */}
             {activeSection === "tasks" && (
-              <div className="max-w-3xl bg-white border border-slate-200 p-6 rounded-2xl shadow-xs">
-                <h2 className="text-base font-bold text-slate-800 font-display mb-1 flex items-center gap-2">
-                  <Award className="h-5 w-5 text-violet-600" /> Publish Homework Task
+              <div className="max-w-3xl bg-white dark:bg-[#130f26] border border-slate-200 dark:border-[#241c49]/80 p-6 rounded-2xl shadow-xs">
+                <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 font-display mb-1 flex items-center gap-2">
+                  <Award className="h-5 w-5 text-violet-600 dark:text-violet-450" /> Publish Homework Task
                 </h2>
                 <p className="text-slate-400 text-xs mb-6">Create written essays or interactive matching tasks for students to earn study XP.</p>
 
@@ -478,7 +503,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                         placeholder="e.g. JS Function Creator"
                         value={taskTitle}
                         onChange={(e) => setTaskTitle(e.target.value)}
-                        className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 focus:border-violet-500 rounded-xl focus:outline-hidden text-xs text-slate-700"
+                        className="w-full px-4 py-2.5 bg-slate-50 dark:bg-[#1c1836] border border-slate-200 dark:border-[#2b244c] focus:border-violet-500 rounded-xl focus:outline-hidden text-xs text-slate-700 dark:text-slate-200"
                       />
                     </div>
 
@@ -487,7 +512,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                       <select
                         value={taskType}
                         onChange={(e) => setTaskType(e.target.value as "text" | "dragdrop")}
-                        className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 focus:border-violet-500 rounded-xl focus:outline-hidden text-xs text-slate-700 font-semibold"
+                        className="w-full px-4 py-2.5 bg-slate-50 dark:bg-[#1c1836] border border-slate-200 dark:border-[#2b244c] focus:border-violet-500 rounded-xl focus:outline-hidden text-xs text-slate-700 dark:text-slate-200 font-semibold"
                       >
                         <option value="text">Written Essay Submission</option>
                         <option value="dragdrop">Interactive Technology Matcher Game</option>
@@ -503,7 +528,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                       placeholder="Detail the instructions or essay prompt clearly..."
                       value={taskDesc}
                       onChange={(e) => setTaskDesc(e.target.value)}
-                      className="w-full p-4 bg-slate-50 border border-slate-200 focus:border-violet-500 rounded-xl focus:outline-hidden text-xs text-slate-700 leading-relaxed"
+                      className="w-full p-4 bg-slate-50 dark:bg-[#1c1836] border border-slate-200 dark:border-[#2b244c] focus:border-violet-500 rounded-xl focus:outline-hidden text-xs text-slate-700 dark:text-slate-200 leading-relaxed"
                     />
                   </div>
 
@@ -517,7 +542,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                         max={1000}
                         value={taskXp}
                         onChange={(e) => setTaskXp(Number(e.target.value))}
-                        className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 focus:border-violet-500 rounded-xl focus:outline-hidden text-xs text-slate-700"
+                        className="w-full px-4 py-2.5 bg-slate-50 dark:bg-[#1c1836] border border-slate-200 dark:border-[#2b244c] focus:border-violet-500 rounded-xl focus:outline-hidden text-xs text-slate-700 dark:text-slate-200"
                       />
                     </div>
 
@@ -528,15 +553,15 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                         required
                         value={taskDueDate}
                         onChange={(e) => setTaskDueDate(e.target.value)}
-                        className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 focus:border-violet-500 rounded-xl focus:outline-hidden text-xs text-slate-700"
+                        className="w-full px-4 py-2.5 bg-slate-50 dark:bg-[#1c1836] border border-slate-200 dark:border-[#2b244c] focus:border-violet-500 rounded-xl focus:outline-hidden text-xs text-slate-700 dark:text-slate-200"
                       />
                     </div>
                   </div>
 
                   {taskType === "dragdrop" && (
-                    <div className="p-4 bg-violet-50 border border-violet-100 rounded-2xl flex items-center gap-3">
+                    <div className="p-4 bg-violet-50 dark:bg-violet-950/20 border border-violet-100 dark:border-violet-900/60 rounded-2xl flex items-center gap-3">
                       <Sparkles className="h-5 w-5 text-violet-600 shrink-0" />
-                      <p className="text-[11px] text-violet-700 leading-relaxed">
+                      <p className="text-[11px] text-violet-700 dark:text-violet-300 leading-relaxed">
                         <strong>Preview matching elements:</strong> Selecting matching option sets up drag cards for elements: <em>['HTML', 'CSS', 'JavaScript']</em> targeting core roles <em>['Document Skeleton', 'Layout & Colors', 'Live Interactivity']</em> automatically.
                       </p>
                     </div>
@@ -544,7 +569,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
 
                   <button
                     type="submit"
-                    className="px-5 py-2.5 bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs rounded-xl shadow-md shadow-violet-100 transition-all"
+                    className="px-5 py-2.5 bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs rounded-xl shadow-md shadow-violet-100 dark:shadow-none transition-all cursor-pointer"
                   >
                     Publish Assignment
                   </button>
@@ -556,8 +581,8 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
             {activeSection === "grade" && (
               <div className="space-y-6">
                 {!selectedSub ? (
-                  <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
-                    <h2 className="text-base font-bold text-slate-800 font-display">Student Submissions</h2>
+                  <div className="bg-white dark:bg-[#130f26] border border-slate-200 dark:border-[#241c49]/80 rounded-2xl p-5 shadow-xs">
+                    <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 font-display">Student Submissions</h2>
                     <p className="text-slate-400 text-xs mt-1">Review student answers and grant final score XP points.</p>
 
                     <div className="mt-4 space-y-3">
@@ -567,7 +592,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                           return (
                             <div 
                               key={sub.id}
-                              className="p-4 bg-slate-50 border border-slate-100 hover:border-slate-200 rounded-xl flex items-center justify-between transition-all cursor-pointer"
+                              className="p-4 bg-slate-50 dark:bg-[#1c1836] border border-slate-100 dark:border-[#2b244c]/60 hover:border-slate-200 dark:hover:border-indigo-500/50 rounded-xl flex items-center justify-between transition-all cursor-pointer"
                               onClick={() => {
                                 setSelectedSub(sub);
                                 setGradeXp(task?.rewardXp || 100);
@@ -577,21 +602,21 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                                 <img
                                   src={sub.studentAvatar}
                                   alt={sub.studentName}
-                                  className="w-9 h-9 rounded-full bg-white p-0.5 border border-slate-200"
+                                  className="w-9 h-9 rounded-full bg-white dark:bg-[#1c1836] p-0.5 border border-slate-200 dark:border-[#2b244c]"
                                 />
                                 <div className="text-left">
-                                  <h4 className="font-bold text-xs text-slate-800">{sub.studentName}</h4>
+                                  <h4 className="font-bold text-xs text-slate-800 dark:text-slate-100">{sub.studentName}</h4>
                                   <p className="text-[10px] text-slate-400 font-bold uppercase mt-0.5">Task: {sub.taskTitle}</p>
                                 </div>
                               </div>
 
                               <div className="text-right">
                                 {sub.isGraded ? (
-                                  <span className="bg-emerald-50 text-emerald-700 border border-emerald-100 font-bold text-[10px] px-2.5 py-1 rounded-lg">
+                                  <span className="bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-450 border border-emerald-100 dark:border-[#2d2553]/50 font-bold text-[10px] px-2.5 py-1 rounded-lg">
                                     Graded (+{sub.scoreXpEarned} XP)
                                   </span>
                                 ) : (
-                                  <span className="bg-amber-50 text-amber-700 border border-amber-100 font-bold text-[10px] px-2.5 py-1 rounded-lg flex items-center gap-1">
+                                  <span className="bg-amber-50 dark:bg-amber-950/20 text-amber-700 dark:text-amber-450 border border-amber-100 dark:border-[#2d2553]/50 font-bold text-[10px] px-2.5 py-1 rounded-lg flex items-center gap-1">
                                     Needs Review
                                   </span>
                                 )}
@@ -608,25 +633,25 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                   <motion.div
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm"
+                    className="bg-white dark:bg-[#130f26] border border-slate-200 dark:border-[#241c49]/80 rounded-2xl p-6 shadow-sm"
                   >
                     <button
                       onClick={() => setSelectedSub(null)}
-                      className="text-xs text-slate-500 hover:text-slate-800 transition-colors mb-6 font-semibold"
+                      className="text-xs text-slate-500 hover:text-slate-800 dark:text-slate-300 dark:hover:text-slate-100 transition-colors mb-6 font-semibold cursor-pointer"
                     >
                       ← Back to Submissions
                     </button>
 
-                    <h2 className="text-base font-bold text-slate-800 font-display">
+                    <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 font-display">
                       Grade Submission for {selectedSub.studentName}
                     </h2>
                     <span className="text-[10px] text-slate-400 uppercase font-mono tracking-wider">
                       Assignment: {selectedSub.taskTitle}
                     </span>
 
-                    <div className="my-6 p-4 bg-slate-50 border border-slate-100 rounded-xl">
+                    <div className="my-6 p-4 bg-slate-50 dark:bg-[#1c1836] border border-slate-100 dark:border-[#2b244c]/60 rounded-xl">
                       <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide block mb-1.5">Submitted Content</span>
-                      <p className="text-slate-700 text-xs leading-relaxed whitespace-pre-wrap font-mono">
+                      <p className="text-slate-750 dark:text-slate-200 text-xs leading-relaxed whitespace-pre-wrap font-mono">
                         {selectedSub.content.startsWith("{") ? (
                           // Renders nicely if matching cards JSON format
                           Object.entries(JSON.parse(selectedSub.content)).map(([key, val]) => (
@@ -641,7 +666,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                     </div>
 
                     {selectedSub.isGraded ? (
-                      <div className="p-4 bg-emerald-50 text-emerald-800 rounded-xl text-xs space-y-1">
+                      <div className="p-4 bg-emerald-50 dark:bg-emerald-950/20 text-emerald-850 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/40 rounded-xl text-xs space-y-1">
                         <div className="font-bold">✓ Approved & Graded</div>
                         <div>XP Points Awarded: {selectedSub.scoreXpEarned} XP</div>
                         {selectedSub.feedback && <div>Feedback given: "{selectedSub.feedback}"</div>}
@@ -656,7 +681,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                               required
                               value={gradeXp}
                               onChange={(e) => setGradeXp(Number(e.target.value))}
-                              className="w-full px-4 py-2 bg-slate-50 border border-slate-200 focus:border-violet-500 rounded-xl focus:outline-hidden text-xs text-slate-700"
+                              className="w-full px-4 py-2 bg-slate-50 dark:bg-[#1c1836] border border-slate-200 dark:border-[#2b244c] focus:border-violet-500 rounded-xl focus:outline-hidden text-xs text-slate-700 dark:text-slate-200"
                             />
                           </div>
                         </div>
@@ -668,13 +693,13 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                             placeholder="Provide constructive feedback for the student..."
                             value={gradeFeedback}
                             onChange={(e) => setGradeFeedback(e.target.value)}
-                            className="w-full p-4 bg-slate-50 border border-slate-200 focus:border-violet-500 rounded-xl focus:outline-hidden text-xs text-slate-700"
+                            className="w-full p-4 bg-slate-50 dark:bg-[#1c1836] border border-slate-200 dark:border-[#2b244c] focus:border-violet-500 rounded-xl focus:outline-hidden text-xs text-slate-700 dark:text-slate-200"
                           />
                         </div>
 
                         <button
                           type="submit"
-                          className="px-5 py-2.5 bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center gap-1.5"
+                          className="px-5 py-2.5 bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
                         >
                           <CheckCircle2 className="h-4 w-4" /> Approve & Award XP
                         </button>
@@ -687,9 +712,9 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
 
             {/* SCHEDULE CALENDAR EVENT VIEW */}
             {activeSection === "events" && (
-              <div className="max-w-3xl bg-white border border-slate-200 p-6 rounded-2xl shadow-xs">
-                <h2 className="text-base font-bold text-slate-800 font-display mb-1 flex items-center gap-2">
-                  <Calendar className="h-5 w-5 text-violet-600" /> Schedule Class Event
+              <div className="max-w-3xl bg-white dark:bg-[#130f26] border border-slate-200 dark:border-[#241c49]/80 p-6 rounded-2xl shadow-xs">
+                <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 font-display mb-1 flex items-center gap-2">
+                  <Calendar className="h-5 w-5 text-violet-600 dark:text-violet-450" /> Schedule Class Event
                 </h2>
                 <p className="text-slate-400 text-xs mb-6">Add deadlines, live sessions, or virtual study gatherings to the calendar.</p>
 
@@ -702,7 +727,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                       placeholder="e.g. Midterm Coding Review Session"
                       value={evtTitle}
                       onChange={(e) => setEvtTitle(e.target.value)}
-                      className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 focus:border-violet-500 rounded-xl focus:outline-hidden text-xs text-slate-700"
+                      className="w-full px-4 py-2.5 bg-slate-50 dark:bg-[#1c1836] border border-slate-200 dark:border-[#2b244c] focus:border-violet-500 rounded-xl focus:outline-hidden text-xs text-slate-700 dark:text-slate-200"
                     />
                   </div>
 
@@ -713,7 +738,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                       placeholder="Short details regarding context or meeting links..."
                       value={evtDesc}
                       onChange={(e) => setEvtDesc(e.target.value)}
-                      className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 focus:border-violet-500 rounded-xl focus:outline-hidden text-xs text-slate-700"
+                      className="w-full px-4 py-2.5 bg-slate-50 dark:bg-[#1c1836] border border-slate-200 dark:border-[#2b244c] focus:border-violet-500 rounded-xl focus:outline-hidden text-xs text-slate-700 dark:text-slate-200"
                     />
                   </div>
 
@@ -725,7 +750,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                         required
                         value={evtDate}
                         onChange={(e) => setEvtDate(e.target.value)}
-                        className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 focus:border-violet-500 rounded-xl focus:outline-hidden text-xs text-slate-700"
+                        className="w-full px-4 py-2.5 bg-slate-50 dark:bg-[#1c1836] border border-slate-200 dark:border-[#2b244c] focus:border-violet-500 rounded-xl focus:outline-hidden text-xs text-slate-700 dark:text-slate-200"
                       />
                     </div>
 
@@ -736,14 +761,14 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                         required
                         value={evtTime}
                         onChange={(e) => setEvtTime(e.target.value)}
-                        className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 focus:border-violet-500 rounded-xl focus:outline-hidden text-xs text-slate-700"
+                        className="w-full px-4 py-2.5 bg-slate-50 dark:bg-[#1c1836] border border-slate-200 dark:border-[#2b244c] focus:border-violet-500 rounded-xl focus:outline-hidden text-xs text-slate-700 dark:text-slate-200"
                       />
                     </div>
                   </div>
 
                   <button
                     type="submit"
-                    className="px-5 py-2.5 bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs rounded-xl shadow-md shadow-violet-100 transition-all"
+                    className="px-5 py-2.5 bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs rounded-xl shadow-md shadow-violet-100 dark:shadow-none transition-all cursor-pointer"
                   >
                     Schedule Event
                   </button>
@@ -753,9 +778,9 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
 
             {/* BROADCAST ANNOUNCEMENTS VIEW */}
             {activeSection === "announcements" && (
-              <div className="max-w-3xl bg-white border border-slate-200 p-6 rounded-2xl shadow-xs">
-                <h2 className="text-base font-bold text-slate-800 font-display mb-1 flex items-center gap-2">
-                  <Megaphone className="h-5 w-5 text-violet-600" /> Broadcast Class Announcement
+              <div className="max-w-3xl bg-white dark:bg-[#130f26] border border-slate-200 dark:border-[#241c49]/80 p-6 rounded-2xl shadow-xs">
+                <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 font-display mb-1 flex items-center gap-2">
+                  <Megaphone className="h-5 w-5 text-violet-600 dark:text-violet-450" /> Broadcast Class Announcement
                 </h2>
                 <p className="text-slate-400 text-xs mb-6">Send class bulletins, guidelines, or urgent alert updates directly to students' dashboards.</p>
 
@@ -768,7 +793,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                       placeholder="e.g. Locker Avatars Now Customisable"
                       value={annTitle}
                       onChange={(e) => setAnnTitle(e.target.value)}
-                      className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 focus:border-violet-500 rounded-xl focus:outline-hidden text-xs text-slate-700"
+                      className="w-full px-4 py-2.5 bg-slate-50 dark:bg-[#1c1836] border border-slate-200 dark:border-[#2b244c] focus:border-violet-500 rounded-xl focus:outline-hidden text-xs text-slate-700 dark:text-slate-200"
                     />
                   </div>
 
@@ -780,13 +805,13 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                       placeholder="Write your news message here..."
                       value={annContent}
                       onChange={(e) => setAnnContent(e.target.value)}
-                      className="w-full p-4 bg-slate-50 border border-slate-200 focus:border-violet-500 rounded-xl focus:outline-hidden text-xs text-slate-700 leading-relaxed"
+                      className="w-full p-4 bg-slate-50 dark:bg-[#1c1836] border border-slate-200 dark:border-[#2b244c] focus:border-violet-500 rounded-xl focus:outline-hidden text-xs text-slate-700 dark:text-slate-200 leading-relaxed"
                     />
                   </div>
 
                   <button
                     type="submit"
-                    className="px-5 py-2.5 bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs rounded-xl shadow-md shadow-violet-100 transition-all"
+                    className="px-5 py-2.5 bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs rounded-xl shadow-md shadow-violet-100 dark:shadow-none transition-all cursor-pointer"
                   >
                     Broadcast News
                   </button>
@@ -827,9 +852,9 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
 
       {/* CREATE CLASS DIALOG POPUP */}
       {showCreateClass && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-6 shadow-xl relative">
-            <h3 className="font-bold text-slate-800 text-sm font-display mb-1">Create Class Community</h3>
+        <div className="fixed inset-0 z-50 bg-[#06040f]/80 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-white dark:bg-[#130f26] border border-slate-200 dark:border-[#241c49]/80 rounded-2xl p-6 shadow-xl relative">
+            <h3 className="font-bold text-slate-800 dark:text-slate-100 text-sm font-display mb-1">Create Class Community</h3>
             <p className="text-slate-400 text-[11px] mb-4">Establish a new classroom community, peer chats, calendars, and assignments.</p>
 
             <form onSubmit={handleCreateClass} className="space-y-4">
@@ -841,7 +866,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                   placeholder="e.g. History of Space Flight"
                   value={newClassName}
                   onChange={(e) => setNewClassName(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 focus:border-violet-500 rounded-xl focus:outline-hidden text-xs"
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-[#1c1836] border border-slate-200 dark:border-[#2b244c] focus:border-violet-500 rounded-xl focus:outline-hidden text-xs dark:text-slate-200"
                 />
               </div>
 
@@ -855,7 +880,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                     placeholder="e.g. SPACE404"
                     value={newClassCode}
                     onChange={(e) => setNewClassCode(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 focus:border-violet-500 rounded-xl focus:outline-hidden text-xs"
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-[#1c1836] border border-slate-200 dark:border-[#2b244c] focus:border-violet-500 rounded-xl focus:outline-hidden text-xs dark:text-slate-200"
                   />
                 </div>
               </div>
@@ -867,7 +892,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                   placeholder="Summarize subject content in 1-2 sentences..."
                   value={newClassDesc}
                   onChange={(e) => setNewClassDesc(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 focus:border-violet-500 rounded-xl focus:outline-hidden text-xs"
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-[#1c1836] border border-slate-200 dark:border-[#2b244c] focus:border-violet-500 rounded-xl focus:outline-hidden text-xs dark:text-slate-200"
                 />
               </div>
 
@@ -875,13 +900,13 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowCreateClass(false)}
-                  className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-xs font-semibold"
+                  className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-lg text-xs font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4.5 py-1.5 bg-violet-600 hover:bg-violet-500 text-white rounded-lg text-xs font-bold"
+                  className="px-4.5 py-1.5 bg-violet-600 hover:bg-violet-500 text-white rounded-lg text-xs font-bold cursor-pointer"
                 >
                   Create Classroom
                 </button>

@@ -153,7 +153,7 @@ export const InteractiveCalendar: React.FC<InteractiveCalendarProps> = ({
   return (
     <div className="space-y-6">
       {/* Calendar Tab Heading */}
-      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 p-5 rounded-2xl">
+      <div className="bg-white dark:bg-[#130f26] border border-slate-200 dark:border-[#241c49]/80 p-5 rounded-2xl">
         <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 font-display flex items-center gap-2">
           <CalendarIcon className="h-5 w-5 text-indigo-500" />
           {t.calendarTitle}
@@ -165,7 +165,7 @@ export const InteractiveCalendar: React.FC<InteractiveCalendarProps> = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column: Full Month Grid */}
-        <div className="lg:col-span-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 p-6 rounded-2xl shadow-xs">
+        <div className="lg:col-span-2 bg-white dark:bg-[#130f26] border border-slate-200 dark:border-[#241c49]/80 p-6 rounded-2xl shadow-xs">
           {/* Calendar Header with Navigation */}
           <div className="flex items-center justify-between mb-6">
             <h3 className="font-display font-extrabold text-sm text-slate-800 dark:text-slate-100 uppercase tracking-wider flex items-center gap-2">
@@ -175,14 +175,14 @@ export const InteractiveCalendar: React.FC<InteractiveCalendarProps> = ({
             <div className="flex gap-1.5">
               <button
                 onClick={handlePrevMonth}
-                className="p-1.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-200 transition-colors cursor-pointer"
+                className="p-1.5 bg-slate-50 dark:bg-[#1c1836] border border-slate-200 dark:border-[#2d2553]/50 rounded-lg hover:bg-slate-100 dark:hover:bg-[#282154] text-slate-600 dark:text-slate-200 transition-colors cursor-pointer"
                 title={t.prevMonth}
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
               <button
                 onClick={handleNextMonth}
-                className="p-1.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-200 transition-colors cursor-pointer"
+                className="p-1.5 bg-slate-50 dark:bg-[#1c1836] border border-slate-200 dark:border-[#2d2553]/50 rounded-lg hover:bg-slate-100 dark:hover:bg-[#282154] text-slate-600 dark:text-slate-200 transition-colors cursor-pointer"
                 title={t.nextMonth}
               >
                 <ChevronRight className="h-4 w-4" />
@@ -191,7 +191,7 @@ export const InteractiveCalendar: React.FC<InteractiveCalendarProps> = ({
           </div>
 
           {/* Weekdays indicator bar */}
-          <div className="grid grid-cols-7 gap-1 text-center mb-2 border-b border-slate-100 dark:border-slate-700 pb-2">
+          <div className="grid grid-cols-7 gap-1 text-center mb-2 border-b border-slate-100 dark:border-[#251e40] pb-2">
             {weekdays.map((day, idx) => (
               <span key={idx} className="text-[10px] font-mono font-bold text-slate-400 uppercase">
                 {day}
@@ -215,8 +215,8 @@ export const InteractiveCalendar: React.FC<InteractiveCalendarProps> = ({
                   onClick={() => setSelectedDateStr(cell.dateStr)}
                   className={`relative p-3.5 rounded-xl border flex flex-col items-center justify-between min-h-[58px] transition-all cursor-pointer group ${
                     !cell.isCurrentMonth
-                      ? "bg-slate-50/50 dark:bg-slate-800/40 border-slate-100 dark:border-slate-800 text-slate-300 dark:text-slate-600"
-                      : "bg-white dark:bg-slate-850 border-slate-200 dark:border-slate-750 text-slate-800 dark:text-slate-200 hover:border-indigo-400 dark:hover:border-indigo-500"
+                      ? "bg-slate-50/50 dark:bg-[#130f26]/40 border-slate-100 dark:border-slate-800/20 text-slate-300 dark:text-slate-650"
+                      : "bg-white dark:bg-[#1c1836] border-slate-200 dark:border-[#2b244c] text-slate-800 dark:text-slate-200 hover:border-indigo-400 dark:hover:border-indigo-500"
                   } ${
                     isSelected
                       ? "ring-2 ring-indigo-500 border-transparent dark:ring-indigo-400 dark:bg-indigo-950/25"
@@ -261,9 +261,9 @@ export const InteractiveCalendar: React.FC<InteractiveCalendarProps> = ({
         </div>
 
         {/* Right Column: Day Activities detail pane */}
-        <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 p-6 rounded-2xl shadow-xs flex flex-col justify-between">
+        <div className="bg-white dark:bg-[#130f26] border border-slate-200 dark:border-[#241c49]/80 p-6 rounded-2xl shadow-xs flex flex-col justify-between">
           <div>
-            <div className="border-b border-slate-100 dark:border-slate-700 pb-3 mb-4">
+            <div className="border-b border-slate-100 dark:border-[#241c49]/80 pb-3 mb-4">
               <span className="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest font-mono">
                 {formatSelectedDate(selectedDateStr) === selectedDateStr ? t.calendarMonth : "Day Details"}
               </span>
@@ -275,8 +275,8 @@ export const InteractiveCalendar: React.FC<InteractiveCalendarProps> = ({
             {/* List entries */}
             {selectedDayTasks.length === 0 && selectedDayEvents.length === 0 ? (
               <div className="text-center py-10 space-y-2">
-                <AlertCircle className="h-8 w-8 text-slate-300 dark:text-slate-600 mx-auto" />
-                <p className="text-slate-400 dark:text-slate-500 text-xs leading-relaxed max-w-[200px] mx-auto">
+                <AlertCircle className="h-8 w-8 text-slate-300 dark:text-slate-650 mx-auto" />
+                <p className="text-slate-400 dark:text-slate-550 text-xs leading-relaxed max-w-[200px] mx-auto">
                   {t.noActivities}
                 </p>
               </div>
@@ -292,7 +292,7 @@ export const InteractiveCalendar: React.FC<InteractiveCalendarProps> = ({
                       // Check if completed
                       const completed = submissions.some(s => s.taskId === task.id && s.studentId === currentStudentId);
                       return (
-                        <div key={task.id} className="p-3 bg-indigo-50/40 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/60 rounded-xl space-y-1.5 text-left">
+                        <div key={task.id} className="p-3 bg-indigo-50/40 dark:bg-indigo-950/20 border border-indigo-100 dark:border-[#2d2553]/60 rounded-xl space-y-1.5 text-left">
                           <div className="flex items-start justify-between">
                             <span className="font-bold text-slate-800 dark:text-slate-200 text-xs">
                               {task.title}
@@ -304,7 +304,7 @@ export const InteractiveCalendar: React.FC<InteractiveCalendarProps> = ({
                           <p className="text-slate-500 dark:text-slate-400 text-[10px] line-clamp-2 leading-relaxed">
                             {task.description}
                           </p>
-                          <div className="flex items-center justify-between pt-1 border-t border-indigo-100/50 dark:border-indigo-900/40 text-[9px]">
+                          <div className="flex items-center justify-between pt-1 border-t border-indigo-100/50 dark:border-[#2d2553]/35 text-[9px]">
                             <span className="text-slate-400 capitalize">{task.type === "dragdrop" ? t.dragDrop : t.essay}</span>
                             {completed ? (
                               <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-0.5">
@@ -327,7 +327,7 @@ export const InteractiveCalendar: React.FC<InteractiveCalendarProps> = ({
                       {t.scheduledEvents} ({selectedDayEvents.length})
                     </h5>
                     {selectedDayEvents.map((evt) => (
-                      <div key={evt.id} className="p-3 bg-purple-50/40 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/60 rounded-xl space-y-1 text-left">
+                      <div key={evt.id} className="p-3 bg-purple-50/40 dark:bg-purple-950/20 border border-purple-100 dark:border-[#2d2553]/60 rounded-xl space-y-1 text-left">
                         <div className="flex items-center justify-between">
                           <span className="font-bold text-slate-800 dark:text-slate-200 text-xs">
                             {evt.title}
@@ -347,7 +347,7 @@ export const InteractiveCalendar: React.FC<InteractiveCalendarProps> = ({
             )}
           </div>
 
-          <div className="text-[10px] text-slate-400 dark:text-slate-500 border-t border-slate-100 dark:border-slate-700/80 pt-3 mt-4 flex items-center gap-1">
+          <div className="text-[10px] text-slate-400 dark:text-slate-500 border-t border-slate-100 dark:border-[#241c49]/80 pt-3 mt-4 flex items-center gap-1">
             <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
             <span>Assignments indicators</span>
             <span className="w-1.5 h-1.5 rounded-full bg-purple-500 ml-2" />

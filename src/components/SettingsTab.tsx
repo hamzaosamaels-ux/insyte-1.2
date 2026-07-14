@@ -22,7 +22,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Header card banner */}
-      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 p-5 rounded-2xl">
+      <div className="bg-white dark:bg-[#130f26] border border-slate-200 dark:border-[#241c49]/80 p-5 rounded-2xl">
         <h2 className="text-base font-bold text-slate-800 dark:text-slate-100 font-display flex items-center gap-2">
           <Settings className="h-5 w-5 text-indigo-500" />
           {t.settings}
@@ -34,7 +34,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Language Selection Card */}
-        <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 p-6 rounded-2xl shadow-xs flex flex-col justify-between">
+        <div className="bg-white dark:bg-[#130f26] border border-slate-200 dark:border-[#241c49]/80 p-6 rounded-2xl shadow-xs flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2.5 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 rounded-xl">
@@ -63,7 +63,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 className={`w-full flex items-center justify-between p-3.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                   language === "en"
                     ? "bg-indigo-50/50 dark:bg-indigo-950/25 border-indigo-300 text-indigo-600 dark:text-indigo-400"
-                    : "bg-slate-50/50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700/50 text-slate-700 dark:text-slate-300 hover:bg-slate-50"
+                    : "bg-slate-50/50 dark:bg-[#1c1836] border-slate-100 dark:border-[#2b244c] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#201b3a]"
                 }`}
               >
                 <div className="flex items-center gap-2">
@@ -80,7 +80,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 className={`w-full flex items-center justify-between p-3.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                   language === "ar"
                     ? "bg-indigo-50/50 dark:bg-indigo-950/25 border-indigo-300 text-indigo-600 dark:text-indigo-400"
-                    : "bg-slate-50/50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700/50 text-slate-700 dark:text-slate-300 hover:bg-slate-50"
+                    : "bg-slate-50/50 dark:bg-[#1c1836] border-slate-100 dark:border-[#2b244c] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#201b3a]"
                 }`}
               >
                 <div className="flex items-center gap-2">
@@ -94,14 +94,14 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             </div>
           </div>
 
-          <div className="text-[10px] text-slate-400 dark:text-slate-500 border-t border-slate-100 dark:border-slate-700/80 pt-3 mt-6 flex items-center gap-1.5 justify-start">
+          <div className="text-[10px] text-slate-400 dark:text-slate-500 border-t border-slate-100 dark:border-[#241c49]/80 pt-3 mt-6 flex items-center gap-1.5 justify-start">
             <Languages className="h-3.5 w-3.5" />
             <span>Updates portal text instantly</span>
           </div>
         </div>
 
         {/* Theme Mode Card */}
-        <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 p-6 rounded-2xl shadow-xs flex flex-col justify-between">
+        <div className="bg-white dark:bg-[#130f26] border border-slate-200 dark:border-[#241c49]/80 p-6 rounded-2xl shadow-xs flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2.5 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 rounded-xl">
@@ -123,7 +123,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 className={`w-full flex items-center justify-between p-3.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                   theme === "light"
                     ? "bg-indigo-50/50 dark:bg-indigo-950/25 border-indigo-300 text-indigo-600 dark:text-indigo-400"
-                    : "bg-slate-50/50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700/50 text-slate-700 dark:text-slate-300 hover:bg-slate-50"
+                    : "bg-slate-50/50 dark:bg-[#1c1836] border-slate-100 dark:border-[#2b244c] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#201b3a]"
                 }`}
               >
                 <div className="flex items-center gap-2">
@@ -140,7 +140,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 className={`w-full flex items-center justify-between p-3.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                   theme === "dark"
                     ? "bg-indigo-50/50 dark:bg-indigo-950/25 border-indigo-300 text-indigo-600 dark:text-indigo-400"
-                    : "bg-slate-50/50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-700/50 text-slate-700 dark:text-slate-300 hover:bg-slate-50"
+                    : "bg-slate-50/50 dark:bg-[#1c1836] border-slate-100 dark:border-[#2b244c] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#201b3a]"
                 }`}
               >
                 <div className="flex items-center gap-2">
@@ -154,7 +154,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             </div>
           </div>
 
-          <div className="text-[10px] text-slate-400 dark:text-slate-500 border-t border-slate-100 dark:border-slate-700/80 pt-3 mt-6 flex items-center gap-1.5 justify-start">
+          <div className="text-[10px] text-slate-400 dark:text-slate-500 border-t border-slate-100 dark:border-[#241c49]/80 pt-3 mt-6 flex items-center gap-1.5 justify-start">
             <ShieldCheck className="h-3.5 w-3.5" />
             <span>Persisted automatically across sessions</span>
           </div>
